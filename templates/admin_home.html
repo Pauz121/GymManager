@@ -1,0 +1,85 @@
+{% extends 'layout.html' %}
+{% load gym_filters %}
+
+{% block title %}Dashboard Admin - GymManager{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-bottom: 3rem;">
+    <h1 class="page-title" style="font-size: 2.5rem; letter-spacing: 0.1em; color: #1e293b;">DASHBOARD</h1>
+</div>
+
+<!-- STATISTICHE (4 CARD) -->
+<div class="stats-grid">
+    <div class="stat-card" style="border-top: 4px solid #3b82f6;">
+        <div class="stat-header">
+            <div class="stat-icon" style="background-color: #dbeafe; color: #2563eb;">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="stat-label">Clienti Totali</div>
+        </div>
+        <div class="stat-value">{{ stats.tot_clienti }}</div>
+    </div>
+
+    <div class="stat-card" style="border-top: 4px solid #10b981;">
+        <div class="stat-header">
+            <div class="stat-icon" style="background-color: #d1fae5; color: #059669;">
+                <i class="fa-solid fa-dumbbell"></i>
+            </div>
+            <div class="stat-label">Schede Attive</div>
+        </div>
+        <div class="stat-value">{{ stats.tot_schede }}</div>
+    </div>
+
+    <div class="stat-card" style="border-top: 4px solid #f59e0b;">
+        <div class="stat-header">
+            <div class="stat-icon" style="background-color: #fef3c7; color: #d97706;">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div class="stat-label">Appuntamenti Oggi</div>
+        </div>
+        <div class="stat-value">{{ stats.appuntamenti_oggi }}</div>
+    </div>
+
+    <div class="stat-card" style="border-top: 4px solid #8b5cf6;">
+        <div class="stat-header">
+            <div class="stat-icon" style="background-color: #ede9fe; color: #7c3aed;">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div class="stat-label">Nuovi Clienti (Mese)</div>
+        </div>
+        <div class="stat-value">{{ stats.nuovi_clienti }}</div>
+    </div>
+</div>
+
+<!-- CALENDARIO -->
+<div id="calendar-section" class="stat-card" style="border-top: 4px solid #0f172a; padding: 1.5rem; transition: none;">
+    <div id="calendar"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendarEvents = {{ appuntamenti|tojson }};
+        console.log("Appuntamenti caricati:", calendarEvents);
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'timeGridWeek',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            locale: 'it',
+            slotMinTime: '06:00:00',
+            slotMaxTime: '22:00:00',
+            allDaySlot: false,
+            slotEventOverlap: false,
+            nowIndicator: true,
+            height: 'auto',
+            events: {{ appuntamenti|tojson }}
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'layout.html' %}
+
+{% block title %}Nuovo Cliente - Personal Trainer Manager{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-bottom: 2rem;">
+    <h1 class="page-title" style="font-size: 2.5rem; letter-spacing: 0.1em; color: #1e293b;"><i class="fa-solid fa-user-plus" style="color: #10b981;"></i> REGISTRA CLIENTE</h1>
+    <p class="page-subtitle">Inserisci i dati anagrafici e i parametri di partenza</p>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto; border-top: 4px solid #10b981;">
+    <form method="post" action="{% url 'aggiungi_cliente' %}">
+        {% csrf_token %}
+        <h3 style="margin-bottom: 1.5rem; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;"><i class="fa-solid fa-id-card"></i> Identità</h3>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div>
+                <label for="nome">Nome *</label>
+                <input type="text" name="nome" id="nome" required value="{{ request.POST.nome }}" placeholder="Es. Mario">
+            </div>
+            <div>
+                <label for="cognome">Cognome *</label>
+                <input type="text" name="cognome" id="cognome" required value="{{ request.POST.cognome }}" placeholder="Es. Rossi">
+            </div>
+            <div>
+                <label for="data_nascita">Data di Nascita</label>
+                <input type="date" name="data_nascita" id="data_nascita" value="{{ request.POST.data_nascita }}">
+            </div>
+            <div>
+                <label for="genere">Genere</label>
+                <select name="genere" id="genere" style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 0.95rem;">
+                    <option value="M">Maschio (M)</option>
+                    <option value="F">Femmina (F)</option>
+                    <option value="Altro">Altro</option>
+                </select>
+            </div>
+            <div style="grid-column: 1 / -1;">
+                <label for="telefono">Telefono (10 cifre) *</label>
+                <input type="text" name="telefono" id="telefono" required pattern="\d{10}" title="Inserire esattamente 10 numeri consecutivi, senza spazi o +39" maxlength="10" value="{{ request.POST.telefono }}" placeholder="es. 3331234567">
+            </div>
+        </div>
+
+        <h3 style="margin-top: 2.5rem; margin-bottom: 1.5rem; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;"><i class="fa-solid fa-heart-pulse"></i> Dati Base</h3>
+        <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+            <div>
+                <label for="altezza">Altezza (cm) *</label>
+                <input type="number" step="0.1" name="altezza" id="altezza" required value="{{ request.POST.altezza }}" placeholder="Es. 175">
+            </div>
+            <div>
+                <label for="data_inizio">Data Avvio Percorso *</label>
+                <input type="date" name="data_inizio" id="data_inizio" required value="{{ request.POST.data_inizio }}">
+            </div>
+        </div>
+
+        <div style="margin-top: 3rem; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="{% url 'list_clienti' %}" class="btn btn-accent" style="padding: 10px 20px;">Annulla</a>
+            <button type="submit" class="btn" style="background-color: #10b981; padding: 10px 30px; font-weight: 700; font-size: 1rem;">
+                <i class="fa-solid fa-check"></i> Salva e Genera Codice
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

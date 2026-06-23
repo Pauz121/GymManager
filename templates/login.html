@@ -1,0 +1,42 @@
+{% extends 'layout.html' %}
+
+{% block title %}Accesso - GymManager{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 4rem auto; border-top: 4px solid #0f172a; text-align: center;">
+    <div style="margin-bottom: 2rem;">
+        <i class="fa-solid fa-bolt" style="font-size: 3rem; color: #3b82f6; margin-bottom: 1rem;"></i>
+        <p style="color: #64748b; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">Accedi alla tua area personale</p>
+    </div>
+
+    <form method="post" action="{% url 'login' %}" style="text-align: left;">
+        {% csrf_token %}
+        <div>
+            <label for="username" style="font-size: 0.85rem; text-transform: uppercase;">Username</label>
+            <div style="position: relative;">
+                <i class="fa-solid fa-user" style="position: absolute; left: 12px; top: 12px; color: #94a3b8;"></i>
+                <input type="text" name="username" id="username" required placeholder="Inserisci il tuo username" style="padding-left: 2.5rem;">
+            </div>
+        </div>
+        <div>
+            <label for="password" style="font-size: 0.85rem; text-transform: uppercase;">Password</label>
+            <div style="position: relative;">
+                <i class="fa-solid fa-lock" style="position: absolute; left: 12px; top: 12px; color: #94a3b8;"></i>
+                <input type="password" name="password" id="password" required placeholder="Inserisci la tua password" style="padding-left: 2.5rem;">
+            </div>
+        </div>
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn" style="width: 100%; padding: 12px; font-size: 1rem; font-weight: 700; border-radius: 8px; background-color: #0f172a;">
+                Accedi <i class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i>
+            </button>
+        </div>
+
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; text-align: center;">
+            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 10px;">Sei un cliente e non hai un account?</p>
+            <a href="{% url 'registrati' %}" class="btn btn-accent" style="width: 100%; display: inline-block; padding: 10px; border-radius: 8px;">
+                <i class="fa-solid fa-key"></i> Usa Codice Trainer
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

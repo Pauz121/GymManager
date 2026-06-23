@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+
+{% block title %}Home - Personal Trainer Manager{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 50px;">
+    <h2>Benvenuto nel Sistema di Gestione Clienti</h2>
+    <p>Utilizza il menu in alto per navigare tra le sezioni del database.</p>
+
+    <div style="margin-top: 30px; display: flex; justify-content: center; gap: 20px;">
+        <a href="{% url 'list_clienti' %}" class="btn">Visualizza Clienti</a>
+        <a href="{% url 'aggiungi_cliente' %}" class="btn">Aggiungi Nuovo Cliente</a>
+    </div>
+
+    <div style="margin-top: 50px; text-align: left;">
+        <h3>Funzionalità Disponibili:</h3>
+        <ul>
+            <li><strong>Gestione Anagrafica:</strong> Inserimento e visualizzazione dati personali.</li>
+            <li><strong>Schede di Allenamento:</strong> Associazione di schede personalizzate ad ogni cliente.</li>
+            <li><strong>Monitoraggio Progressi:</strong> Salvataggio di foto e descrizioni per tracciare i risultati.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'layout.html' %}
+
+{% block title %}Registrazione Cliente - GymManager{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 450px; margin: 3rem auto; border-top: 4px solid #3b82f6; text-align: center;">
+    <div style="margin-bottom: 2rem;">
+        <i class="fa-solid fa-address-card" style="font-size: 3rem; color: #3b82f6; margin-bottom: 1rem;"></i>
+        <h2 style="color: #0f172a; letter-spacing: 0.05em; font-size: 1.6rem;">Crea il tuo Profilo</h2>
+        <p style="color: #64748b; font-size: 0.9rem;">Usa il codice che ti ha fornito il Trainer</p>
+    </div>
+
+    <form method="post" action="{% url 'registrati' %}" style="text-align: left;">
+        {% csrf_token %}
+        <div>
+            <label for="codice_cliente" style="font-size: 0.85rem; text-transform: uppercase;">Codice di Sicurezza *</label>
+            <div style="position: relative;">
+                <i class="fa-solid fa-key" style="position: absolute; left: 12px; top: 12px; color: #94a3b8;"></i>
+                <input type="text" name="codice_cliente" id="codice_cliente" required placeholder="Codice alfanumerico" style="padding-left: 2.5rem; letter-spacing: 0.1em; font-family: monospace;">
+            </div>
+        </div>
+        <div>
+            <label for="email" style="font-size: 0.85rem; text-transform: uppercase;">La tua Email *</label>
+            <div style="position: relative;">
+                <i class="fa-solid fa-envelope" style="position: absolute; left: 12px; top: 12px; color: #94a3b8;"></i>
+                <input type="email" name="email" id="email" required placeholder="mario@email.com" style="padding-left: 2.5rem;">
+            </div>
+        </div>
+        <div>
+            <label for="username" style="font-size: 0.85rem; text-transform: uppercase;">Scegli Username *</label>
+            <div style="position: relative;">
+                <i class="fa-solid fa-user-tag" style="position: absolute; left: 12px; top: 12px; color: #94a3b8;"></i>
+                <input type="text" name="username" id="username" required placeholder="Il tuo nome utente" style="padding-left: 2.5rem;">
+            </div>
+        </div>
+        <div>
+            <label for="password" style="font-size: 0.85rem; text-transform: uppercase;">Crea Password *</label>
+            <div style="position: relative;">
+                <i class="fa-solid fa-lock" style="position: absolute; left: 12px; top: 12px; color: #94a3b8;"></i>
+                <input type="password" name="password" id="password" required placeholder="Minimo 8 caratteri" style="padding-left: 2.5rem;">
+            </div>
+        </div>
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn" style="width: 100%; padding: 12px; font-size: 1rem; font-weight: 700; border-radius: 8px;">
+                <i class="fa-solid fa-check"></i> Completa Registrazione
+            </button>
+        </div>
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <a href="{% url 'login' %}" style="color: #64748b; font-size: 0.9rem; text-decoration: none; font-weight: 500;">
+                <i class="fa-solid fa-arrow-left"></i> Annulla e torna al Login
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

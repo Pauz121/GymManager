@@ -1,0 +1,67 @@
+{% extends 'layout.html' %}
+
+{% block title %}Inventario Macchinari - GymManager{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-bottom: 2rem;">
+    <h1 class="page-title" style="font-size: 2.5rem; letter-spacing: 0.1em; color: #1e293b;"><i class="fa-solid fa-gear" style="color: #64748b;"></i> INVENTARIO MACCHINARI</h1>
+    <p class="page-subtitle">Gestione e consultazione attrezzatura per gruppo muscolare</p>
+</div>
+
+<!-- FORM AGGIUNGI MACCHINARIO -->
+<div class="card" style="max-width: 800px; margin: 0 auto 3rem auto; border-top: 4px solid #10b981;">
+    <form method="post" action="{% url 'aggiungi_macchinario' %}" style="display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 1rem; align-items: flex-end;">
+        {% csrf_token %}
+        <div>
+            <label for="nome_macchinario">Nome Macchinario / Esercizio</label>
+            <input type="text" name="nome_macchinario" id="nome_macchinario" placeholder="Es. Leg Press" required>
+        </div>
+        <div>
+            <label for="gruppo_muscolare">Gruppo Muscolare</label>
+            <input type="text" name="gruppo_muscolare" id="gruppo_muscolare" list="gruppi-list" placeholder="Es. Gambe" required>
+            <datalist id="gruppi-list">
+                <option value="Petto">
+                <option value="Schiena">
+                <option value="Gambe">
+                <option value="Spalle">
+                <option value="Braccia">
+                <option value="Core">
+                <option value="Cardio">
+            </datalist>
+        </div>
+        <button type="submit" class="btn" style="background-color: #10b981; white-space: nowrap;">
+            <i class="fa-solid fa-plus"></i> Aggiungi
+        </button>
+    </form>
+</div>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;">
+    {% for gruppo, lista in macchinari_per_gruppo.items %}
+    <div class="stat-card" style="border-top: 4px solid #0f172a; align-items: flex-start; justify-content: flex-start; padding: 0; overflow: hidden;">
+        <div style="background-color: #f8fafc; width: 100%; padding: 1rem; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-layer-group" style="color: #3b82f6;"></i>
+            <h3 style="margin: 0; font-size: 1.1rem; text-transform: uppercase; color: #0f172a;">{{ gruppo }}</h3>
+            <span style="background-color: #dbeafe; color: #1e40af; font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; margin-left: auto; font-weight: 700;">{{ lista|length }}</span>
+        </div>
+        <div style="width: 100%; padding: 1rem;">
+            <ul style="list-style: none; padding: 0; margin: 0;">
+                {% for macch in lista %}
+                <li style="padding: 0.75rem 0; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between;">
+                    <span style="color: #475569; font-weight: 500;">{{ macch.Nome_Macchinario }}</span>
+                    <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.75rem;"></i>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not macchinari_per_gruppo %}
+    <div style="text-align: center; padding: 5rem;">
+        <i class="fa-solid fa-box-open" style="font-size: 4rem; color: #cbd5e1; margin-bottom: 1rem;"></i>
+        <h2 style="color: #64748b;">Nessun macchinario censito</h2>
+        <p style="color: #94a3b8;">Inserisci i macchinari nel database per vederli qui.</p>
+    </div>
+{% endif %}
+{% endblock %}

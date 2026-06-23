@@ -1,0 +1,60 @@
+{% extends 'layout.html' %}
+
+{% block title %}Lista Clienti - Personal Trainer Manager{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-bottom: 2rem;">
+    <h1 class="page-title" style="font-size: 2.5rem; letter-spacing: 0.1em; color: #1e293b;">LISTA CLIENTI</h1>
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'aggiungi_cliente' %}" class="btn" style="background-color: #10b981;">
+            <i class="fa-solid fa-user-plus"></i> Registra Nuovo
+        </a>
+    </div>
+</div>
+
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table>
+        <thead style="background-color: #f8fafc;">
+            <tr>
+                <th><i class="fa-solid fa-hashtag"></i> ID</th>
+                <th><i class="fa-solid fa-user"></i> Nome</th>
+                <th><i class="fa-solid fa-signature"></i> Cognome</th>
+                <th><i class="fa-solid fa-envelope"></i> Email</th>
+                <th><i class="fa-solid fa-phone"></i> Telefono</th>
+                <th><i class="fa-solid fa-key"></i> Codice Accesso</th>
+                <th><i class="fa-solid fa-bolt"></i> Azioni</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cliente in clienti %}
+            <tr>
+                <td>{{ cliente.id_cliente }}</td>
+                <td>{{ cliente.Nome }}</td>
+                <td>{{ cliente.Cognome }}</td>
+                <td>{% if cliente.Email %}{{ cliente.Email }}{% else %}Non registrato{% endif %}</td>
+                <td>{{ cliente.Telefono }}</td>
+                <td>
+                    {% if cliente.id_utente %}
+                        <span style="color: green;">✔ Registrato</span>
+                    {% else %}
+                        <span style="color: orange;">⏳ In Attesa (Codice Cifrato)</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'dettaglio_cliente' cliente.id_cliente %}" class="btn" style="padding: 8px 12px; font-size: 0.85rem;">
+                        <i class="fa-solid fa-eye"></i> Dettagli
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 3rem; color: #64748b;">
+                    <i class="fa-solid fa-folder-open" style="font-size: 2rem; margin-bottom: 1rem; color: #cbd5e1; display: block;"></i>
+                    Nessun cliente trovato nel database.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

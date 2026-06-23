@@ -1,0 +1,311 @@
+{% extends 'layout.html' %}
+{% load gym_filters %}
+
+{% block title %}Assegna Scheda - GymManager{% endblock %}
+
+{% block content %}
+<style>
+    .day-pill, .group-pill {
+        display: inline-block; padding: 8px 20px; margin: 5px;
+        border-radius: 50px; border: 2px solid #e2e8f0; background: white;
+        cursor: pointer; transition: all 0.3s ease; font-weight: 600;
+        color: #64748b; user-select: none;
+    }
+    .day-pill.active, .group-pill.active {
+        background: #3b82f6; color: white; border-color: #3b82f6;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    .day-pill:hover, .group-pill:hover { border-color: #3b82f6; color: #3b82f6; }
+    .day-pill.active:hover, .group-pill.active:hover { color: white; }
+    .machine-card {
+        background: white; border: 1px solid #e2e8f0; border-radius: 16px;
+        padding: 1.25rem; margin-bottom: 1rem; transition: transform 0.2s;
+    }
+    .machine-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .step-container { display: none; }
+    .step-container.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="page-header" style="text-align: center; margin-bottom: 2rem;">
+    <h1 class="page-title" style="font-size: 2.5rem; letter-spacing: 0.1em; color: #1e293b;"><i class="fa-solid fa-dumbbell" style="color: #3b82f6;"></i> ASSEGNA SCHEDA</h1>
+    <p class="page-subtitle">Crea un nuovo piano di allenamento dinamico</p>
+</div>
+
+<div class="card" style="max-width: 1000px; margin: 0 auto; border-top: 4px solid #3b82f6; padding: 2rem;">
+    <form id="main-form" method="post" action="{% url 'aggiungi_scheda' id_cliente %}">
+        {% csrf_token %}
+
+        <!-- STEP 1: INFO GENERALI -->
+        <div id="step-general" class="step-container active">
+            <h3 style="margin-bottom: 1.5rem; color: #0f172a;"><i class="fa-solid fa-info-circle"></i> 1. Informazioni Generali</h3>
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div>
+                    <label for="data_inizio">Data di Avvio</label>
+                    <input type="date" name="data_inizio" id="data_inizio" required>
+                </div>
+                <div>
+                    <label for="durata">Durata (Settimane)</label>
+                    <input type="number" name="durata" id="durata" placeholder="Es. 4" required>
+                </div>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+                <div>
+                    <label for="volte_settimanali">Frequenza (Sotto i 10 v/sett) *</label>
+                    <input type="number" name="volte_settimanali" id="volte_settimanali" placeholder="Es. 3" required min="1" max="10">
+                </div>
+                <div>
+                    <label for="orario_allenamento">Orario Trainer (Vuoto se Self)</label>
+                    <input type="time" name="orario_allenamento" id="orario_allenamento" onchange="checkOrario()">
+                </div>
+            </div>
+
+            <div id="section-giorni" style="margin-top: 1.5rem; display: none; padding: 1rem; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+                <label style="margin-bottom: 1rem; display: block; font-weight: 700;">Seleziona i giorni precisi:</label>
+                <div id="giorni-checkboxes" style="display: flex; flex-wrap: wrap; gap: 0.8rem;">
+                    {% for g in giorni_settimana %}
+                    <label class="group-pill" id="label-{{ g }}">
+                        <input type="checkbox" name="giorni" value="{{ g }}" style="display: none;" onchange="togglePill(this)"> {{ g|slice:":3" }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; text-align: right;">
+                <button type="button" class="btn" style="background-color: #0f172a;" onclick="goToStep2()">
+                    Configura Esercizi <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 2: CONFIGURAZIONE ESERCIZI -->
+        <div id="step-exercises" class="step-container">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+                <h3 style="margin: 0; color: #0f172a;"><i class="fa-solid fa-list-check"></i> 2. Configurazione Split</h3>
+                <button type="button" class="btn btn-accent" onclick="goToStep1()" style="font-size: 0.8rem;">Indietro</button>
+            </div>
+
+            <div id="day-selector-container" style="margin-bottom: 2rem; padding: 1rem; background: #f8fafc; border-radius: 16px; text-align: center;">
+                <p style="font-weight: 700; color: #64748b; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em;">Seleziona il giorno da configurare</p>
+                <div id="day-pills-list"></div>
+            </div>
+
+            <div id="group-selector-container" style="display: none; margin-bottom: 2rem;">
+                <p style="font-weight: 700; color: #0f172a; margin-bottom: 0.8rem;">Quali gruppi alleni oggi?</p>
+                <div id="group-pills-list"></div>
+            </div>
+
+            <div id="machines-list-container" style="display: none;">
+                <h4 style="margin-bottom: 1rem; color: #0f172a;">Seleziona e configura i macchinari:</h4>
+                <div id="machines-cards"></div>
+            </div>
+
+            <div id="final-actions" style="margin-top: 3rem; border-top: 2px solid #f1f5f9; padding-top: 2rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                   <p id="save-status" style="color: #059669; font-weight: 600; display: none;"><i class="fa-solid fa-circle-check"></i> Giorno salvato localmente</p>
+                </div>
+                <button type="submit" class="btn" style="padding: 12px 40px; font-weight: 700; background-color: #3b82f6; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);">
+                    <i class="fa-solid fa-cloud-upload-alt"></i> SALVA SCHEDA COMPLETA
+                </button>
+            </div>
+        </div>
+
+        <!-- HIDDEN INPUTS (Popolati da JS) -->
+        <div id="hidden-inputs"></div>
+
+        <div style="margin-top: 2rem;">
+            <label for="descrizione">Note Generali Scheda</label>
+            <textarea name="descrizione" id="descrizione" rows="3" placeholder="Es. Split ABA - BAB..."></textarea>
+        </div>
+        <textarea name="note" id="note" style="display: none;"></textarea>
+    </form>
+</div>
+
+<script>
+    const allMacchinari = {{ macchinari|tojson }};
+
+    let schedaData = {};
+    let currentDay = null;
+    let selectedGroups = [];
+
+    function togglePill(input) {
+        const label = input.parentElement;
+        if (input.checked) label.classList.add('active');
+        else label.classList.remove('active');
+    }
+
+    function checkOrario() {
+        const hasTime = document.getElementById('orario_allenamento').value;
+        document.getElementById('section-giorni').style.display = hasTime ? 'block' : 'none';
+        if (!hasTime) {
+            document.querySelectorAll('input[name="giorni"]').forEach(cb => {
+                cb.checked = false;
+                cb.parentElement.classList.remove('active');
+            });
+        }
+    }
+
+    function goToStep1() {
+        document.getElementById('step-exercises').classList.remove('active');
+        document.getElementById('step-general').classList.add('active');
+    }
+
+    function goToStep2() {
+        if (!document.getElementById('data_inizio').value || !document.getElementById('volte_settimanali').value) {
+            alert("Compila i dati generali prima di procedere");
+            return;
+        }
+        document.getElementById('step-general').classList.remove('active');
+        document.getElementById('step-exercises').classList.add('active');
+        initStep2();
+    }
+
+    function initStep2() {
+        const orario = document.getElementById('orario_allenamento').value;
+        const pillsList = document.getElementById('day-pills-list');
+        pillsList.innerHTML = '';
+
+        let days = [];
+        if (orario) {
+            const checked = document.querySelectorAll('input[name="giorni"]:checked');
+            days = Array.from(checked).map(cb => cb.value);
+        } else {
+            const freq = parseInt(document.getElementById('volte_settimanali').value);
+            for (let i = 1; i <= freq; i++) days.push("Giorno " + i);
+        }
+
+        if (days.length === 0) {
+            alert("Non hai ancora selezionato i giorni del calendario (o la frequenza è 0)!");
+            goToStep1();
+            return;
+        }
+
+        days.forEach(day => {
+            const pill = document.createElement('div');
+            pill.className = 'day-pill' + (day === currentDay ? ' active' : '');
+            pill.textContent = day;
+            pill.onclick = () => selectDay(day);
+            pillsList.appendChild(pill);
+        });
+
+        if (!currentDay || !days.includes(currentDay)) selectDay(days[0]);
+    }
+
+    function selectDay(day) {
+        currentDay = day;
+        document.querySelectorAll('.day-pill').forEach(p => {
+            p.classList.toggle('active', p.textContent === day);
+        });
+        document.getElementById('group-selector-container').style.display = 'block';
+        renderGroupPills();
+        refreshMachinesList();
+    }
+
+    function renderGroupPills() {
+        const groups = [...new Set(allMacchinari.map(m => m.Gruppo_Muscolare))];
+        const container = document.getElementById('group-pills-list');
+        container.innerHTML = '';
+        groups.forEach(group => {
+            const pill = document.createElement('div');
+            pill.className = 'group-pill' + (selectedGroups.includes(group) ? ' active' : '');
+            pill.textContent = group;
+            pill.onclick = () => {
+                if (selectedGroups.includes(group)) selectedGroups = selectedGroups.filter(g => g !== group);
+                else selectedGroups.push(group);
+                pill.classList.toggle('active');
+                refreshMachinesList();
+            };
+            container.appendChild(pill);
+        });
+    }
+
+    function refreshMachinesList() {
+        const container = document.getElementById('machines-list-container');
+        const cardsDiv = document.getElementById('machines-cards');
+        if (selectedGroups.length === 0) { container.style.display = 'none'; return; }
+        container.style.display = 'block';
+        cardsDiv.innerHTML = '';
+        cardsDiv.style.display = 'grid';
+        cardsDiv.style.gridTemplateColumns = 'repeat(auto-fit, minmax(300px, 1fr))';
+        cardsDiv.style.gap = '1.5rem';
+        cardsDiv.style.alignItems = 'start';
+
+        selectedGroups.forEach(group => {
+            const groupColumn = document.createElement('div');
+            groupColumn.innerHTML = `<h5 style="margin-bottom: 1rem; color: #3b82f6; text-transform: uppercase; font-size: 0.8rem; border-bottom: 2px solid #eff6ff; padding-bottom: 5px;">${group}</h5>`;
+            const groupMachines = allMacchinari.filter(m => m.Gruppo_Muscolare === group);
+            groupMachines.forEach(m => {
+                const saved = (schedaData[currentDay] || []).find(x => x.id == m.Id_Macchinario);
+                const card = document.createElement('div');
+                card.className = 'machine-card';
+                card.style.padding = '1rem';
+                card.innerHTML = `
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
+                        <h4 style="margin: 0; font-size: 0.95rem; color: #0f172a; line-height: 1.2;">${m.Nome_Macchinario}</h4>
+                        <input type="checkbox" class="machine-toggle" data-id="${m.Id_Macchinario}" ${saved ? 'checked' : ''} onchange="toggleMachineInput(this)">
+                    </div>
+                    <div class="machine-inputs" id="inputs-${m.Id_Macchinario}" style="display: ${saved ? 'grid' : 'none'}; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; border-top: 1px solid #f1f5f9; padding-top: 10px;">
+                        <div><label style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">SERIE</label>
+                            <input type="number" placeholder="4" class="val-serie" value="${saved ? saved.serie : ''}" oninput="syncToData()" style="padding: 4px 8px; font-size: 0.85rem;"></div>
+                        <div><label style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">REPS</label>
+                            <input type="number" placeholder="12" class="val-reps" value="${saved ? saved.reps : ''}" oninput="syncToData()" style="padding: 4px 8px; font-size: 0.85rem;"></div>
+                        <div><label style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">REC(s)</label>
+                            <input type="number" placeholder="90" class="val-rest" value="${saved ? saved.rest : ''}" oninput="syncToData()" style="padding: 4px 8px; font-size: 0.85rem;"></div>
+                        <div><label style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">NOTE</label>
+                            <input type="text" placeholder="..." class="val-note" value="${saved ? saved.note : ''}" oninput="syncToData()" style="padding: 4px 8px; font-size: 0.85rem;"></div>
+                    </div>
+                `;
+                groupColumn.appendChild(card);
+            });
+            cardsDiv.appendChild(groupColumn);
+        });
+    }
+
+    function toggleMachineInput(cb) {
+        document.getElementById('inputs-' + cb.getAttribute('data-id')).style.display = cb.checked ? 'grid' : 'none';
+        syncToData();
+    }
+
+    function syncToData() {
+        if (!currentDay) return;
+        const dayExercises = [];
+        document.querySelectorAll('.machine-toggle:checked').forEach(cb => {
+            const id = cb.getAttribute('data-id');
+            const parent = cb.closest('.machine-card');
+            dayExercises.push({
+                id: id,
+                serie: parent.querySelector('.val-serie').value || 1,
+                reps: parent.querySelector('.val-reps').value || 1,
+                rest: parent.querySelector('.val-rest').value || 0,
+                note: parent.querySelector('.val-note').value || ''
+            });
+        });
+        schedaData[currentDay] = dayExercises;
+        document.getElementById('save-status').style.display = 'block';
+        updateHiddenInputs();
+    }
+
+    function updateHiddenInputs() {
+        const container = document.getElementById('hidden-inputs');
+        container.innerHTML = '';
+        Object.keys(schedaData).forEach(day => {
+            schedaData[day].forEach(ex => {
+                container.innerHTML += `<input type="hidden" name="macchinari_ids[]" value="${ex.id}">`;
+                container.innerHTML += `<input type="hidden" name="giorni_esercizi[]" value="${day}">`;
+                container.innerHTML += `<input type="hidden" name="series[]" value="${ex.serie}">`;
+                container.innerHTML += `<input type="hidden" name="reps[]" value="${ex.reps}">`;
+                container.innerHTML += `<input type="hidden" name="rests[]" value="${ex.rest}">`;
+                container.innerHTML += `<input type="hidden" name="notes_macch[]" value="${ex.note}">`;
+            });
+        });
+    }
+
+    document.getElementById('main-form').onsubmit = function(e) {
+        if (Object.keys(schedaData).length === 0) {
+            alert("Non hai inserito nessun esercizio in nessun giorno!");
+            return false;
+        }
+    };
+</script>
+{% endblock %}

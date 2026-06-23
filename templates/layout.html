@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GymManager - Dashboard Admin{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-logo">
+            <i class="fa-solid fa-bolt" style="color: #3b82f6;"></i> GymManager
+        </div>
+
+        {% if 'utente_id' in request.session %}
+        <nav class="topbar-nav">
+            <a href="{% url 'index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+
+            {% if request.session.ruolo == 'admin' %}
+                <a href="{% url 'list_clienti' %}" class="{% if request.resolver_match.url_name == 'list_clienti' %}active{% endif %}">
+                    <i class="fa-solid fa-users"></i> Clienti
+                </a>
+                <a href="{% url 'macchinari' %}" class="{% if request.resolver_match.url_name == 'macchinari' %}active{% endif %}">
+                    <i class="fa-solid fa-dumbbell"></i> Macchinari
+                </a>
+                <a href="{% url 'aggiungi_cliente' %}" class="{% if request.resolver_match.url_name == 'aggiungi_cliente' %}active{% endif %}">
+                    <i class="fa-solid fa-user-plus"></i> Nuovo Cliente
+                </a>
+            {% endif %}
+        </nav>
+
+        <div class="topbar-user">
+            <span class="user-name">{{ request.session.username }}</span>
+            {% if request.session.ruolo == 'admin' %}
+                <span class="user-badge" style="background-color: #3b82f6; color: white;">Admin</span>
+            {% else %}
+                <span class="user-badge" style="background-color: #f1f5f9; color: #475569;">Cliente</span>
+            {% endif %}
+            <a href="{% url 'logout' %}" class="btn-logout" title="Esci">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </a>
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+</body>
+</html>

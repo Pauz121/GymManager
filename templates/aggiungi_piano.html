@@ -1,0 +1,54 @@
+{% extends 'layout.html' %}
+
+{% block title %}Assegna Piano Alimentare - GymManager{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-bottom: 2rem;">
+    <h1 class="page-title" style="font-size: 2.5rem; letter-spacing: 0.1em; color: #1e293b;"><i class="fa-solid fa-apple-whole" style="color: #10b981;"></i> PIANO NUTRIZIONALE</h1>
+    <p class="page-subtitle">Assegna un nuovo target nutrizionale al cliente</p>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto; border-top: 4px solid #10b981;">
+    <form method="post" action="{% url 'aggiungi_piano' id_cliente %}">
+        {% csrf_token %}
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div>
+                <label for="peso_iniziale">Peso Attuale (kg) *</label>
+                <input type="number" step="0.1" name="peso_iniziale" id="peso_iniziale" required placeholder="Es. 80.5">
+            </div>
+            <div>
+                <label for="obiettivo_peso">Obiettivo di Peso (kg) *</label>
+                <input type="number" step="0.1" name="obiettivo_peso" id="obiettivo_peso" required placeholder="Es. 75.0">
+            </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div>
+                <label for="calorie">Calorie Giornaliere (Kcal) *</label>
+                <input type="number" name="calorie" id="calorie" required placeholder="Es. 2200" style="font-weight: 700;">
+            </div>
+            <div>
+                <label for="durata">Durata (Settimane)</label>
+                <input type="number" name="durata" id="durata" placeholder="Es. 8" required>
+            </div>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+            <label for="descrizione">Descrizione della Dieta</label>
+            <textarea name="descrizione" id="descrizione" rows="4" placeholder="Inserisci la ripartizione dei macronutrienti o le indicazioni di base..." required></textarea>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+            <label for="note">Note o Alimenti Vietati</label>
+            <textarea name="note" id="note" rows="2" placeholder="Gestione cheat meal, allergie..."></textarea>
+        </div>
+
+        <div style="margin-top: 2.5rem; display: flex; justify-content: space-between; align-items: center;">
+            <a href="{% url 'dettaglio_cliente' id_cliente %}" class="btn btn-accent"><i class="fa-solid fa-arrow-left"></i> Annulla</a>
+            <button type="submit" class="btn" style="background-color: #10b981; padding: 10px 30px; font-weight: 700;">
+                <i class="fa-solid fa-check"></i> Salva Nutrizione
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
